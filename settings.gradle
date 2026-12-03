@@ -9,7 +9,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://www.jitpack.io' }
     }
 }
 rootProject.name = 'uk-vault'
 include ':app'
+include ':Bcore'
+include ':black-reflection'
+include ':compiler'

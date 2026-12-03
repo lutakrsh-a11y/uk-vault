@@ -6,7 +6,7 @@ A private vault app for Android. It opens on a plain clock. The vault opens only
 
 - **Clock screen and widget:** the app opens on a big clock. Add the **UK Vault** clock widget to your home screen too.
 - **Open the vault:** tap the widget to open the clock screen, then hold two fingers on the screen for 3 seconds. Single taps do nothing.
-- **Private apps:** the vault can make a separate Android space (a work profile). Move apps into it, install your own APK files there, or use its own Play Store. Apps there can be hidden. The normal Play Store shows moved apps as not installed.
+- **Private apps:** apps run inside the vault with a built-in app engine (based on the open source NewBlackbox, Apache 2.0). Add an app from the phone or install your own APK file. The app is not installed on the normal phone, so it does not show in the drawer or Settings, and the Play Store shows it as not installed. Some apps refuse to run inside such engines, and apps that came from the Play Store in several parts may need a full APK.
 - **New fingerprint check:** if someone adds a fingerprint or face to the phone, the vault notices and asks for the PIN again before it trusts it.
 - **Hide the app icon:** Settings, App icon. The widget stays as the way in.
 - **Unlock chain:** PIN, then 0 to 3 fingerprint or face scans, then a slide, then a final face or biometric check. It uses the phone's own biometric screen.
