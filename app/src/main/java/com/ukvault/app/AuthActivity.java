@@ -33,6 +33,7 @@ public class AuthActivity extends Activity {
     private LinearLayout bar;
     private TextView title, sub;
     private CancellationSignal cs;
+    private FaceCheck face;
     private boolean ended;
     private boolean trustAsked;
 
@@ -50,7 +51,7 @@ public class AuthActivity extends Activity {
         plan.add(new int[]{PIN, 0});
         if (bio) for (int i = 1; i <= scans; i++) plan.add(new int[]{SCAN, i});
         if (Store.bool(this, "slide", true)) plan.add(new int[]{SLIDE, 0});
-        if (bio && Store.bool(this, "face", true)) plan.add(new int[]{FACE, 0});
+        if (Store.bool(this, "face", true)) plan.add(new int[]{FACE, 0});
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -110,13 +111,14 @@ public class AuthActivity extends Activity {
 
     private void show() {
         if (ended) return;
+        stopFace();
         stage.removeAllViews();
         paintBar();
         int[] s = plan.get(at);
         if (s[0] == PIN) showPin();
-        else if (s[0] == SCAN) showScan("Scan " + s[1] + " of " + countScans(), "Use your fingerprint or face.");
+        else if (s[0] == SCAN) showScan("Scan " + s[1] + " of " + countScans(), "Use your fingerprint.");
         else if (s[0] == SLIDE) showSlide();
-        else showScan("Final check", "Look at the phone or touch the sensor.");
+        else showFace();
     }
 
     private int countScans() {
@@ -249,6 +251,55 @@ public class AuthActivity extends Activity {
         }
     }
 
+    /** Face check with the front camera. */
+    private void showFace() {
+        title.setText("Face check");
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        if (checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            sub.setText("The face check needs the camera.");
+            box.addView(Ui.button(this, "Allow camera", true, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) { Ui.askCamera(AuthActivity.this); }
+            }));
+            stage.addView(box, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+            Ui.askCamera(this);
+            return;
+        }
+        sub.setText("Look at the camera");
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(Ui.glass(this, 28, true));
+        frame.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+        frame.setClipToOutline(true);
+        android.view.TextureView tv = new android.view.TextureView(this);
+        frame.addView(tv, new FrameLayout.LayoutParams(Ui.dp(this, 216), Ui.dp(this, 288)));
+        box.addView(frame);
+        stage.addView(box, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        final int myStep = at;
+        face = new FaceCheck(this, tv, new FaceCheck.Cb() {
+            @Override
+            public void status(String st) { sub.setText(st); }
+
+            @Override
+            public void passed() {
+                face = null;
+                if (myStep == at && !ended) next();
+            }
+        });
+        face.start();
+    }
+
+    private void stopFace() {
+        if (face != null) { face.stop(); face = null; }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (!ended && at < plan.size() && plan.get(at)[0] == FACE) show();
+    }
+
     private void showSlide() {
         title.setText("Slide to continue");
         sub.setText("");
@@ -271,6 +322,7 @@ public class AuthActivity extends Activity {
     protected void onStop() {
         super.onStop();
         if (cs != null) { try { cs.cancel(); } catch (Throwable ignored) { } }
+        stopFace();
         if (!ended) { at = 0; trustAsked = false; } // leaving the screen restarts the chain from the PIN
     }
 

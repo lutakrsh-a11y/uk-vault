@@ -34,21 +34,21 @@ public class SettingsActivity extends Guard {
         in.addView(Ui.gap(this, 8));
         in.addView(Ui.tv(this, bioStatus(), 12, bioOk() ? Ui.GOOD : Ui.WARN, false));
         in.addView(Ui.gap(this, 10));
-        in.addView(Ui.tv(this, "Fingerprint or face scans after the PIN", 14, Ui.TXT, false));
+        in.addView(Ui.tv(this, "Fingerprint scans after the PIN", 14, Ui.TXT, false));
         in.addView(Ui.gap(this, 8));
         in.addView(Ui.chips(this, new String[]{"0", "1", "2", "3"}, Store.num(this, "scans", 2), new Ui.Pick() {
             @Override
             public void on(int i) { Store.putNum(SettingsActivity.this, "scans", i); }
         }));
         in.addView(Ui.gap(this, 6));
-        in.addView(Ui.tv(this, "Android shows the sensor you have set up. The app cannot choose between finger and face.", 11, Ui.FAINT, false));
+        in.addView(Ui.tv(this, "Android only tells an app that a saved fingerprint matched, not which finger. Apps cannot save their own fingerprints.", 11, Ui.FAINT, false));
         in.addView(Ui.gap(this, 14));
         in.addView(Ui.toggle(this, "Slide to continue", Store.bool(this, "slide", true), new Ui.Pick() {
             @Override
             public void on(int i) { Store.putBool(SettingsActivity.this, "slide", i == 1); }
         }));
         in.addView(Ui.gap(this, 10));
-        in.addView(Ui.toggle(this, "Final face or biometric check", Store.bool(this, "face", true), new Ui.Pick() {
+        in.addView(Ui.toggle(this, "Face check with the front camera", Store.bool(this, "face", true), new Ui.Pick() {
             @Override
             public void on(int i) { Store.putBool(SettingsActivity.this, "face", i == 1); }
         }));

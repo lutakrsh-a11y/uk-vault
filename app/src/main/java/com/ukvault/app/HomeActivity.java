@@ -72,6 +72,8 @@ public class HomeActivity extends Activity {
     private final android.os.Handler hd = new android.os.Handler(android.os.Looper.getMainLooper());
     private final float[] start = new float[4];
     private boolean armed;
+    private long armedAt;
+    private static final long HOLD_MS = 3000;
     private final Runnable fire = new Runnable() {
         @Override
         public void run() {
@@ -87,10 +89,12 @@ public class HomeActivity extends Activity {
         if (a == android.view.MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2) {
             for (int i = 0; i < 2; i++) { start[i * 2] = e.getX(i); start[i * 2 + 1] = e.getY(i); }
             armed = true;
+            armedAt = android.os.SystemClock.uptimeMillis();
             hd.removeCallbacks(fire);
-            hd.postDelayed(fire, 3000);
+            hd.postDelayed(fire, HOLD_MS);
         } else if (a == android.view.MotionEvent.ACTION_MOVE && armed) {
-            float lim = Ui.dp(this, 48);
+            if (android.os.SystemClock.uptimeMillis() - armedAt >= HOLD_MS) { hd.removeCallbacks(fire); fire.run(); return true; }
+            float lim = Ui.dp(this, 90);
             if (e.getPointerCount() != 2) disarm();
             else for (int i = 0; i < 2; i++)
                 if (Math.abs(e.getX(i) - start[i * 2]) > lim || Math.abs(e.getY(i) - start[i * 2 + 1]) > lim) { disarm(); break; }

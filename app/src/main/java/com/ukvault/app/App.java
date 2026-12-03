@@ -35,19 +35,36 @@ public class App extends Application {
         } catch (Throwable ignored) { }
     }
 
+    /** Opens when the app engine has finished starting in the vault's own process. */
+    static final java.util.concurrent.CountDownLatch engineReady = new java.util.concurrent.CountDownLatch(1);
+
+    /** Waits for the engine. Call only off the main thread. */
+    static void waitEngine() {
+        try { engineReady.await(20, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-        try {
-            BlackBoxCore.get().doCreate();
-        } catch (Throwable ignored) { }
         boolean main;
         try {
             main = BlackBoxCore.get().isMainProcess();
         } catch (Throwable t) {
             main = true;
         }
-        if (!main) return; // engine processes and private apps do not run the vault's own logic
+        if (!main) {
+            // engine processes and private apps: the engine must be ready before anything runs, and the vault logic stays out
+            try { BlackBoxCore.get().doCreate(); } catch (Throwable ignored) { }
+            return;
+        }
+        // In the vault's own process the engine starts in the background, so the clock and the lock never wait for it.
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try { BlackBoxCore.get().doCreate(); } catch (Throwable ignored) { }
+                engineReady.countDown();
+            }
+        }, "engine-start").start();
 
         BroadcastReceiver r = new BroadcastReceiver() {
             @Override
@@ -66,6 +83,7 @@ public class App extends Application {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                waitEngine();
                 try {
                     List<ApplicationInfo> l = BlackBoxCore.get().getInstalledApplications(0, 0);
                     for (ApplicationInfo ai : l) BlackBoxCore.get().stopPackage(ai.packageName, 0);

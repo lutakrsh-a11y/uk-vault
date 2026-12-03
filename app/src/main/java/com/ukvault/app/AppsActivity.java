@@ -105,6 +105,7 @@ public class AppsActivity extends Guard {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                App.waitEngine();
                 final List<Object[]> rows = new ArrayList<>();
                 try {
                     PackageManager pm = getPackageManager();
@@ -185,6 +186,7 @@ public class AppsActivity extends Guard {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                App.waitEngine();
                 boolean ok;
                 try { ok = BlackBoxCore.get().launchApk(pkg, 0); } catch (Throwable t) { ok = false; }
                 if (!ok) ui.post(new Runnable() {
@@ -300,6 +302,7 @@ public class AppsActivity extends Guard {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                App.waitEngine();
                 String r;
                 try { r = j.run(); } catch (Throwable t) { r = "Something went wrong: " + t.getMessage(); }
                 final String fr = r;
