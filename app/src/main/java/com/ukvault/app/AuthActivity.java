@@ -34,6 +34,7 @@ public class AuthActivity extends Activity {
     private TextView title, sub;
     private CancellationSignal cs;
     private boolean ended;
+    private boolean trustAsked;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -129,6 +130,7 @@ public class AuthActivity extends Activity {
         if (at >= plan.size()) {
             ended = true;
             Session.unlocked = true;
+            Bio.ensure(this);
             startActivity(new Intent(this, VaultActivity.class));
             finish();
         } else {
@@ -145,6 +147,7 @@ public class AuthActivity extends Activity {
             public void ok(String pin) {
                 if (Store.check(AuthActivity.this, "pin", pin)) {
                     wrong = 0;
+                    if (!trustAsked && Bio.changed(AuthActivity.this)) { showTrust(); return; }
                     next();
                 } else if (Store.check(AuthActivity.this, "decoy", pin)) {
                     ended = true;
@@ -162,6 +165,30 @@ public class AuthActivity extends Activity {
                         startActivity(new Intent(AuthActivity.this, DecoyActivity.class));
                         finish();
                     }
+                }
+            }
+        });
+        stage.addView(pad, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+    }
+
+    /** A fingerprint or face was added to the phone. Ask for the PIN once more before trusting it. */
+    private void showTrust() {
+        trustAsked = true;
+        stage.removeAllViews();
+        title.setText("New fingerprint found");
+        sub.setText("A fingerprint or face was added to this phone. Enter your PIN again to allow it.");
+        final Ui.PinPad pad = new Ui.PinPad(this);
+        pad.setCb(new Ui.PinPad.Cb() {
+            @Override
+            public void ok(String pin) {
+                if (Store.check(AuthActivity.this, "pin", pin)) {
+                    Bio.reset(AuthActivity.this);
+                    next();
+                } else {
+                    ended = true;
+                    Intruder.snap(AuthActivity.this);
+                    startActivity(new Intent(AuthActivity.this, DecoyActivity.class));
+                    finish();
                 }
             }
         });
@@ -244,7 +271,7 @@ public class AuthActivity extends Activity {
     protected void onStop() {
         super.onStop();
         if (cs != null) { try { cs.cancel(); } catch (Throwable ignored) { } }
-        if (!ended) at = 0; // leaving the screen restarts the chain from the PIN
+        if (!ended) { at = 0; trustAsked = false; } // leaving the screen restarts the chain from the PIN
     }
 
     @Override

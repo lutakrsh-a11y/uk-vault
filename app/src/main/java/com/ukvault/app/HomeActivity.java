@@ -14,18 +14,13 @@ import android.widget.LinearLayout;
 import android.widget.TextClock;
 import android.widget.TextView;
 
-/** The app opens on a plain clock. One tap on the clock (or on the home screen widget) starts the unlock chain. */
+/** A plain clock. Hold two fingers on the screen for 3 seconds to start the unlock chain. Single taps do nothing. */
 public class HomeActivity extends Activity {
     private TextView setupBtn;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (getIntent().getBooleanExtra("vault", false)) {
-            openAuth();
-            finish();
-            return;
-        }
         getWindow().setStatusBarColor(0);
         getWindow().setNavigationBarColor(0);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -62,13 +57,6 @@ public class HomeActivity extends Activity {
         clockBox.addView(time);
         clockBox.addView(date);
         clockBox.setPadding(Ui.dp(this, 40), Ui.dp(this, 40), Ui.dp(this, 40), Ui.dp(this, 40));
-        clockBox.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                buzz();
-                openAuth();
-            }
-        });
         root.addView(clockBox, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         setupBtn = Ui.button(this, "Set up UK Vault", true, new View.OnClickListener() {
@@ -79,6 +67,51 @@ public class HomeActivity extends Activity {
         sp.bottomMargin = Ui.dp(this, 60);
         root.addView(setupBtn, sp);
         setContentView(root);
+    }
+
+    private final android.os.Handler hd = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final float[] start = new float[4];
+    private boolean armed;
+    private final Runnable fire = new Runnable() {
+        @Override
+        public void run() {
+            armed = false;
+            buzz();
+            openAuth();
+        }
+    };
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        int a = e.getActionMasked();
+        if (a == android.view.MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2) {
+            for (int i = 0; i < 2; i++) { start[i * 2] = e.getX(i); start[i * 2 + 1] = e.getY(i); }
+            armed = true;
+            hd.removeCallbacks(fire);
+            hd.postDelayed(fire, 3000);
+        } else if (a == android.view.MotionEvent.ACTION_MOVE && armed) {
+            float lim = Ui.dp(this, 48);
+            if (e.getPointerCount() != 2) disarm();
+            else for (int i = 0; i < 2; i++)
+                if (Math.abs(e.getX(i) - start[i * 2]) > lim || Math.abs(e.getY(i) - start[i * 2 + 1]) > lim) { disarm(); break; }
+        } else if (a == android.view.MotionEvent.ACTION_POINTER_DOWN
+                || a == android.view.MotionEvent.ACTION_POINTER_UP
+                || a == android.view.MotionEvent.ACTION_UP
+                || a == android.view.MotionEvent.ACTION_CANCEL) {
+            disarm();
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    private void disarm() {
+        armed = false;
+        hd.removeCallbacks(fire);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        disarm();
     }
 
     private void buzz() {

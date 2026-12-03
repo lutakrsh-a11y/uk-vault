@@ -24,6 +24,7 @@ public class VaultActivity extends Guard {
         col.addView(Ui.gap(this, 22));
 
         Object[][] tiles = {
+                {"Private apps", Ui.Icon.APPS, AppsActivity.class, ""},
                 {"Gallery", Ui.Icon.GALLERY, GalleryActivity.class, ""},
                 {"Intruders", Ui.Icon.CAM, GalleryActivity.class, "intruders"},
                 {"Live wallpaper", Ui.Icon.PLAY, WallpaperActivity.class, ""},

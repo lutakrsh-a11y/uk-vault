@@ -95,6 +95,7 @@ public class SetupActivity extends Activity {
                     if (p.equals(decoy)) {
                         Store.setPin(SetupActivity.this, "pin", pin);
                         Store.setPin(SetupActivity.this, "decoy", decoy);
+                        Bio.ensure(SetupActivity.this);
                         step = 4;
                         show();
                     } else { toast("The decoy PINs do not match. Try again."); step = 2; show(); }
@@ -106,7 +107,7 @@ public class SetupActivity extends Activity {
 
     private void showDone() {
         title.setText("All set");
-        sub.setText("Add the UK Vault clock widget to your home screen. One tap on it opens the vault.");
+        sub.setText("Add the UK Vault clock widget to your home screen. Tap it, then hold two fingers on the clock for 3 seconds.");
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
