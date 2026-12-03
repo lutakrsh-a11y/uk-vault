@@ -1,6 +1,5 @@
 package com.ukvault.app;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Build;
@@ -68,7 +67,7 @@ public class SetupActivity extends Activity {
         col.addView(Ui.gap(this, 12));
         col.addView(Ui.button(this, "Allow camera", false, new View.OnClickListener() {
             @Override
-            public void onClick(View v) { requestPermissions(new String[]{Manifest.permission.CAMERA}, 5); }
+            public void onClick(View v) { Ui.askCamera(SetupActivity.this); }
         }));
         col.addView(Ui.gap(this, 28));
         col.addView(Ui.button(this, "Finish setup", true, new View.OnClickListener() {
@@ -104,7 +103,7 @@ public class SetupActivity extends Activity {
         if (a.equals(c)) { toast("Decoy PIN must be different"); return; }
         Store.setPin(this, "pin", a);
         Store.setPin(this, "decoy", c);
-        Toast.makeText(this, "Done. Touch and hold the clock with 3 fingers for 3 seconds to open the vault.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "Done. Add the UK Vault clock widget to your home screen. Tap it to open the vault.", Toast.LENGTH_LONG).show();
         finish();
     }
 

@@ -15,6 +15,9 @@ import android.widget.FrameLayout;
 /** Base for every screen inside the vault: hidden from recents and screenshots, closes when locked. */
 public abstract class Guard extends Activity {
     private BroadcastReceiver rcv;
+    private static int started;
+    /** Set before opening a system picker or permission screen, so the vault does not lock meanwhile. */
+    static boolean holdLock;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -55,8 +58,23 @@ public abstract class Guard extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        started++;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = Math.max(0, started - 1);
+        if (started == 0 && !isChangingConfigurations() && !holdLock && Store.bool(this, "lockhome", true))
+            Session.lock(this);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        holdLock = false;
         if (!Session.unlocked) finish();
     }
 

@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
+import android.widget.Toast;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -182,6 +186,27 @@ final class Ui {
         });
         press(t);
         return t;
+    }
+
+    /** Asks for the camera. If Android will not show the question any more, opens the app permission page. */
+    static void askCamera(Activity a) {
+        if (a.checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(a, "Camera is already allowed", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean asked = Store.bool(a, "cam_asked", false);
+        if (!asked || a.shouldShowRequestPermissionRationale(android.Manifest.permission.CAMERA)) {
+            Store.putBool(a, "cam_asked", true);
+            Guard.holdLock = true;
+            a.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 5);
+        } else {
+            Toast.makeText(a, "Open Permissions, then allow Camera", Toast.LENGTH_LONG).show();
+            Guard.holdLock = true;
+            try {
+                a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + a.getPackageName())));
+            } catch (Throwable ignored) { }
+        }
     }
 
     /** Asks for the real PIN. A wrong PIN counts toward the decoy; the decoy PIN opens the decoy. */

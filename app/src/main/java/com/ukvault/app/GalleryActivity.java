@@ -294,6 +294,7 @@ public class GalleryActivity extends Guard {
         i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        Guard.holdLock = true;
         startActivityForResult(i, 11);
     }
 

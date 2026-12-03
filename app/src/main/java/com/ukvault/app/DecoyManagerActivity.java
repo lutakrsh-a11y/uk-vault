@@ -41,6 +41,7 @@ public class DecoyManagerActivity extends Guard {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("video/*");
+                Guard.holdLock = true;
                 startActivityForResult(i, 21);
             }
         }));

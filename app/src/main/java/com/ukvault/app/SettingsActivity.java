@@ -61,8 +61,13 @@ public class SettingsActivity extends Guard {
             public void on(int i) {
                 Store.putBool(SettingsActivity.this, "selfie", i == 1);
                 if (i == 1 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
-                    requestPermissions(new String[]{Manifest.permission.CAMERA}, 5);
+                    Ui.askCamera(SettingsActivity.this);
             }
+        }));
+        in.addView(Ui.gap(this, 10));
+        in.addView(Ui.button(this, "Allow camera", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { Ui.askCamera(SettingsActivity.this); }
         }));
         in.addView(Ui.gap(this, 10));
         in.addView(Ui.toggle(this, "Lock when I leave the vault", Store.bool(this, "lockhome", true), new Ui.Pick() {
@@ -85,10 +90,35 @@ public class SettingsActivity extends Guard {
             public void onClick(View v) { change("decoy"); }
         }));
 
+        in.addView(Ui.gap(this, 28));
+        in.addView(Ui.label(this, "App icon"));
+        in.addView(Ui.gap(this, 10));
+        in.addView(Ui.toggle(this, "Hide the app icon", !iconShown(), new Ui.Pick() {
+            @Override
+            public void on(int i) {
+                try {
+                    getPackageManager().setComponentEnabledSetting(
+                            new android.content.ComponentName(SettingsActivity.this, "com.ukvault.app.Launcher"),
+                            i == 1 ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED : PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            PackageManager.DONT_KILL_APP);
+                } catch (Throwable t) {
+                    Toast.makeText(SettingsActivity.this, "Could not change the icon", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }));
+        in.addView(Ui.gap(this, 6));
+        in.addView(Ui.tv(this, "Add the clock widget to your home screen first. Once the icon is hidden, the widget is the way in. "
+                + "To bring the icon back, turn this off.", 11, Ui.FAINT, false));
         col.addView(in);
         ScrollView sv = new ScrollView(this);
         sv.addView(col);
         setBody(sv);
+    }
+
+    private boolean iconShown() {
+        int st = getPackageManager().getComponentEnabledSetting(
+                new android.content.ComponentName(this, "com.ukvault.app.Launcher"));
+        return st != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
     }
 
     private boolean bioOk() {

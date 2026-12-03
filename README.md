@@ -4,8 +4,9 @@ A private vault app for Android. It opens on a plain clock. The vault opens only
 
 ## What it does
 
-- **Clock screen:** the app opens on a big clock.
-- **Open the vault:** touch and hold the clock with 3 fingers for 3 seconds. Fallback: tap the clock 7 times quickly.
+- **Clock screen and widget:** the app opens on a big clock. Add the **UK Vault** clock widget to your home screen too.
+- **Open the vault:** one tap on the clock or on the widget starts the unlock chain.
+- **Hide the app icon:** Settings, App icon. The widget stays as the way in.
 - **Unlock chain:** PIN, then 0 to 3 fingerprint or face scans, then a slide, then a final face or biometric check. It uses the phone's own biometric screen.
 - **Decoy PIN and wrong PIN:** a second PIN, or too many wrong PINs, play your own video (or show an empty vault if you have not chosen one).
 - **Intruder photo:** after a wrong PIN a front camera photo is saved, encrypted.
@@ -17,7 +18,7 @@ A private vault app for Android. It opens on a plain clock. The vault opens only
 
 1. Open the Releases page of this repo and download `UK-Vault.apk`.
 2. Open the file and allow "install unknown apps" when asked.
-3. Open **UK Vault**, tap **Set up UK Vault**, choose your PIN and decoy PIN.
+3. Open **UK Vault**, tap **Set up UK Vault**, choose your PIN and decoy PIN. Then long press your home screen, open Widgets, and add the UK Vault clock.
 
 Termux shortcut (install and update):
 
@@ -29,7 +30,7 @@ curl -L -o ~/storage/downloads/UK-Vault.apk https://github.com/lutakrsh-a11y/uk-
 ## Good to know
 
 - Android lets an app only learn that a scan passed. It cannot tell which finger was used or choose between face and finger.
-- Some phones use a 3 finger hold for their own feature. If the clock gesture does nothing, turn that phone feature off, or use the 7 tap fallback.
+- A hidden app icon is still listed in phone Settings, Apps.
 - The build key in this repo is public, so builds from this repo can update each other. Do not install APKs from anyone else that claim to be this app.
 - Uninstalling the app deletes the vault and its key.
 

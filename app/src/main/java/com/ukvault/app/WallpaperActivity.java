@@ -50,6 +50,7 @@ public class WallpaperActivity extends Guard {
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("video/*");
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                Guard.holdLock = true;
                 startActivityForResult(i, 31);
             }
         }));
