@@ -409,17 +409,28 @@ final class Ui {
             addView(dots, lp(c, ViewGroup.LayoutParams.WRAP_CONTENT, dp(c, 24), 0, 0, 0, 6));
             hint = tv(c, " ", 13, DIM, false);
             addView(hint, lp(c, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, 14));
+            // Key size follows the screen, so all three columns always fit.
+            android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+            int side = Math.min(dm.widthPixels, dm.heightPixels);
+            int m = dp(c, 8);
+            int size = Math.min(dp(c, 76), (side - dp(c, 48)) / 3 - 2 * m);
+            size = Math.max(size, dp(c, 52));
             String[][] rows = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"<", "0", ">"}};
             for (String[] r : rows) {
                 LinearLayout row = new LinearLayout(c);
+                row.setOrientation(HORIZONTAL);
+                row.setGravity(Gravity.CENTER);
                 for (final String k : r) {
                     FrameLayout key = new FrameLayout(c);
-                    key.setBackground(glass(c, 36, false));
+                    key.setBackground(glass(c, 40, false));
+                    key.setClickable(true);
+                    key.setSoundEffectsEnabled(false);
                     if (k.equals("<") || k.equals(">")) {
                         key.addView(new Icon(c, k.equals("<") ? Icon.BACKSPACE : Icon.CHECK, k.equals(">") ? ACC : TXT),
                                 new FrameLayout.LayoutParams(dp(c, 26), dp(c, 26), Gravity.CENTER));
                     } else {
                         TextView t = tv(c, k, 26, TXT, true);
+                        t.setGravity(Gravity.CENTER);
                         key.addView(t, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
                     }
                     key.setOnClickListener(new View.OnClickListener() {
@@ -430,9 +441,11 @@ final class Ui {
                         }
                     });
                     press(key);
-                    row.addView(key, lp(c, dp(c, 72), dp(c, 72), 9, 7, 9, 7));
+                    LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(size, size);
+                    kp.setMargins(m, m * 3 / 4, m, m * 3 / 4);
+                    row.addView(key, kp);
                 }
-                addView(row);
+                addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             refresh();
         }

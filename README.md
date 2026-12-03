@@ -18,7 +18,7 @@ A private vault app for Android. It opens on a plain clock. The vault opens only
 
 1. Open the Releases page of this repo and download `UK-Vault.apk`.
 2. Open the file and allow "install unknown apps" when asked.
-3. Open **UK Vault**, tap **Set up UK Vault**, choose your PIN and decoy PIN. Then long press your home screen, open Widgets, and add the UK Vault clock.
+3. Open **UK Vault**, tap **Set up UK Vault**, choose your PIN and decoy PIN on the keypad. Then long press your home screen, open Widgets, and add the UK Vault clock.
 
 Termux shortcut (install and update):
 

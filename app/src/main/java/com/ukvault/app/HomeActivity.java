@@ -51,12 +51,14 @@ public class HomeActivity extends Activity {
         time.setTextColor(Ui.TXT);
         time.setTypeface(android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL));
         time.setIncludeFontPadding(false);
+        time.setGravity(Gravity.CENTER);
         TextClock date = new TextClock(this);
         date.setFormat12Hour("EEEE, d MMMM");
         date.setFormat24Hour("EEEE, d MMMM");
         date.setTextSize(15);
         date.setTextColor(Ui.DIM);
         date.setLetterSpacing(0.1f);
+        date.setGravity(Gravity.CENTER);
         clockBox.addView(time);
         clockBox.addView(date);
         clockBox.setPadding(Ui.dp(this, 40), Ui.dp(this, 40), Ui.dp(this, 40), Ui.dp(this, 40));
