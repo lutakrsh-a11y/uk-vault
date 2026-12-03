@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">UK Home</string>
+    <string name="app_name">UK Vault</string>
     <string name="wp_name">UK Video Wallpaper</string>
     <string name="wp_desc">Plays your own videos as a live wallpaper.</string>
 </resources>

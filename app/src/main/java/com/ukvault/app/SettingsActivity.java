@@ -2,13 +2,10 @@ package com.ukvault.app;
 
 import android.Manifest;
 import android.app.Dialog;
-import android.app.role.RoleManager;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.hardware.biometrics.BiometricManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
@@ -68,7 +65,7 @@ public class SettingsActivity extends Guard {
             }
         }));
         in.addView(Ui.gap(this, 10));
-        in.addView(Ui.toggle(this, "Lock when I go to the home screen", Store.bool(this, "lockhome", true), new Ui.Pick() {
+        in.addView(Ui.toggle(this, "Lock when I leave the vault", Store.bool(this, "lockhome", true), new Ui.Pick() {
             @Override
             public void on(int i) { Store.putBool(SettingsActivity.this, "lockhome", i == 1); }
         }));
@@ -88,13 +85,6 @@ public class SettingsActivity extends Guard {
             public void onClick(View v) { change("decoy"); }
         }));
 
-        in.addView(Ui.gap(this, 28));
-        in.addView(Ui.label(this, "Home app"));
-        in.addView(Ui.gap(this, 10));
-        in.addView(Ui.button(this, "Make UK Home my home app", false, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) { askHome(); }
-        }));
         col.addView(in);
         ScrollView sv = new ScrollView(this);
         sv.addView(col);
@@ -115,23 +105,6 @@ public class SettingsActivity extends Guard {
     private String bioStatus() {
         return bioOk() ? "A fingerprint or face is set up on this phone."
                 : "No fingerprint or face is set up. The scan steps are skipped until you add one in phone Settings.";
-    }
-
-    private void askHome() {
-        try {
-            RoleManager rm = getSystemService(RoleManager.class);
-            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
-                startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 6);
-                return;
-            }
-            if (rm != null && rm.isRoleHeld(RoleManager.ROLE_HOME)) {
-                Toast.makeText(this, "UK Home is already your home app", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        } catch (Throwable ignored) { }
-        try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); } catch (Throwable t) {
-            Toast.makeText(this, "Open Settings, Apps, Default apps, Home app", Toast.LENGTH_LONG).show();
-        }
     }
 
     private void change(final String key) {

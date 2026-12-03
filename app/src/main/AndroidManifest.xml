@@ -10,19 +10,6 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen.multitouch" android:required="false" />
 
-    <queries>
-        <intent><action android:name="android.intent.action.DIAL" /></intent>
-        <intent>
-            <action android:name="android.intent.action.SENDTO" />
-            <data android:scheme="smsto" />
-        </intent>
-        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="https" />
-        </intent>
-    </queries>
-
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -34,16 +21,7 @@
         <activity
             android:name=".HomeActivity"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:resumeWhilePausing="true"
-            android:screenOrientation="portrait"
-            android:stateNotNeeded="true"
-            android:theme="@style/Theme.UK.Home">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -60,7 +38,6 @@
         <activity android:name=".DecoyActivity" android:exported="false" android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name=".DecoyManagerActivity" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="portrait" />
-        <activity android:name=".AppsManageActivity" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="portrait" />
         <activity android:name=".SettingsActivity" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="portrait" />
 
         <service

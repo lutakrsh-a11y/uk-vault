@@ -28,7 +28,6 @@ public class VaultActivity extends Guard {
                 {"Intruders", Ui.Icon.CAM, GalleryActivity.class, "intruders"},
                 {"Live wallpaper", Ui.Icon.PLAY, WallpaperActivity.class, ""},
                 {"Decoy video", Ui.Icon.VIDEO, DecoyManagerActivity.class, ""},
-                {"Hide and lock apps", Ui.Icon.HIDE, AppsManageActivity.class, ""},
                 {"Settings", Ui.Icon.GEAR, SettingsActivity.class, ""}};
         LinearLayout row = null;
         for (int i = 0; i < tiles.length; i++) {

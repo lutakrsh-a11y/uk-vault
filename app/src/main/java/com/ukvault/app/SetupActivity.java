@@ -2,11 +2,9 @@ package com.ukvault.app;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.role.RoleManager;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputType;
 import android.text.InputFilter;
 import android.view.View;
@@ -72,11 +70,6 @@ public class SetupActivity extends Activity {
             @Override
             public void onClick(View v) { requestPermissions(new String[]{Manifest.permission.CAMERA}, 5); }
         }));
-        col.addView(Ui.gap(this, 10));
-        col.addView(Ui.button(this, "Make UK Home my home app", false, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) { askHome(); }
-        }));
         col.addView(Ui.gap(this, 28));
         col.addView(Ui.button(this, "Finish setup", true, new View.OnClickListener() {
             @Override
@@ -99,19 +92,6 @@ public class SetupActivity extends Activity {
         getWindow().setStatusBarColor(0);
         getWindow().setNavigationBarColor(0);
         setContentView(f);
-    }
-
-    private void askHome() {
-        try {
-            RoleManager rm = getSystemService(RoleManager.class);
-            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
-                startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 6);
-                return;
-            }
-        } catch (Throwable ignored) { }
-        try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); } catch (Throwable t) {
-            Toast.makeText(this, "Open Settings, Apps, Default apps, Home app", Toast.LENGTH_LONG).show();
-        }
     }
 
     private void finishSetup() {
