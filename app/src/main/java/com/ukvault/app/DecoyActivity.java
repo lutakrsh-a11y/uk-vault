@@ -27,7 +27,7 @@ public class DecoyActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        Ui.secure(this, getWindow());
         if (Build.VERSION.SDK_INT >= 33) {
             try { setRecentsScreenshotEnabled(false); } catch (Throwable ignored) { }
         }

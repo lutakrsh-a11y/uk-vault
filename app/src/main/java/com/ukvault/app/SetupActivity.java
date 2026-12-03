@@ -35,7 +35,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        Ui.secure(this, getWindow());
         if (Store.hasPin(this, "pin")) { finish(); return; }
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);

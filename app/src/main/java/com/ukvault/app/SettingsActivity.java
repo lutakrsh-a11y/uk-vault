@@ -65,6 +65,16 @@ public class SettingsActivity extends Guard {
             }
         }));
         in.addView(Ui.gap(this, 10));
+        in.addView(Ui.toggle(this, "Block screenshots and screen recording", Store.bool(this, "secure", true), new Ui.Pick() {
+            @Override
+            public void on(int i) {
+                Store.putBool(SettingsActivity.this, "secure", i == 1);
+                Ui.secure(SettingsActivity.this, getWindow());
+            }
+        }));
+        in.addView(Ui.gap(this, 6));
+        in.addView(Ui.tv(this, "When this is on, recordings of the vault show a black screen. That is the protection working.", 11, Ui.FAINT, false));
+        in.addView(Ui.gap(this, 10));
         in.addView(Ui.button(this, "Allow camera", false, new View.OnClickListener() {
             @Override
             public void onClick(View v) { Ui.askCamera(SettingsActivity.this); }
@@ -159,7 +169,7 @@ public class SettingsActivity extends Guard {
 
     private void enterNew(final String key) {
         final Dialog d = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
-        d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        Ui.secure(this, d.getWindow());
         FrameLayout f = new FrameLayout(this);
         f.setBackgroundColor(0xF2050A18);
         LinearLayout col = new LinearLayout(this);

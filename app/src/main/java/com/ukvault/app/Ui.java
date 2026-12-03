@@ -39,6 +39,12 @@ final class Ui {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
 
+    /** Blocks screenshots and screen recording, unless the user turned that off in Settings. */
+    static void secure(Context c, android.view.Window w) {
+        if (Store.bool(c, "secure", true)) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else w.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
     static GradientDrawable bg() {
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG0, BG1, BG2});
     }
@@ -212,7 +218,7 @@ final class Ui {
     /** Asks for the real PIN. A wrong PIN counts toward the decoy; the decoy PIN opens the decoy. */
     static void askPin(final Activity a, String title, final Runnable ok) {
         final Dialog d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
-        d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        secure(a, d.getWindow());
         FrameLayout f = new FrameLayout(a);
         f.setBackgroundColor(0xF2050A18);
         LinearLayout col = new LinearLayout(a);
