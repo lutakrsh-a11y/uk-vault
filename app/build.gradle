@@ -50,4 +50,11 @@ android {
 
 dependencies {
     implementation project(':Bcore')
+    implementation 'org.tensorflow:tensorflow-lite:2.14.0'
+}
+
+android {
+    aaptOptions {
+        noCompress 'tflite'
+    }
 }

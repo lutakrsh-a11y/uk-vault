@@ -52,6 +52,20 @@ public class SettingsActivity extends Guard {
             @Override
             public void on(int i) { Store.putBool(SettingsActivity.this, "face", i == 1); }
         }));
+        in.addView(Ui.gap(this, 6));
+        in.addView(Ui.tv(this, Store.hasFace(this)
+                ? "Your face is scanned in. Only a matching face passes this step."
+                : "No face scanned in yet. This step is skipped until you scan your face.", 11, Ui.FAINT, false));
+        in.addView(Ui.gap(this, 10));
+        in.addView(Ui.button(this, Store.hasFace(this) ? "Re-scan my face" : "Scan my face", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.askPin(SettingsActivity.this, "Current PIN", new Runnable() {
+                    @Override
+                    public void run() { rescanFace(); }
+                });
+            }
+        }));
 
         in.addView(Ui.gap(this, 28));
         in.addView(Ui.label(this, "Protection"));
@@ -145,6 +159,79 @@ public class SettingsActivity extends Guard {
     private String bioStatus() {
         return bioOk() ? "A fingerprint or face is set up on this phone."
                 : "No fingerprint or face is set up. The scan steps are skipped until you add one in phone Settings.";
+    }
+
+    private FaceCheck faceRescan;
+    private final java.util.List<float[]> faceRescanList = new java.util.ArrayList<>();
+
+    private void rescanFace() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            Ui.askCamera(this);
+            return;
+        }
+        faceRescanList.clear();
+        final Dialog d = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
+        Ui.secure(this, d.getWindow());
+        d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(android.content.DialogInterface di) { if (faceRescan != null) { faceRescan.stop(); faceRescan = null; } }
+        });
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(0xF2050A18);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        col.setPadding(Ui.dp(this, 28), 0, Ui.dp(this, 28), 0);
+        col.addView(Ui.label(this, "Scan your face"));
+        col.addView(Ui.gap(this, 10));
+        final TextView st = Ui.tv(this, "Look at the camera", 13, Ui.DIM, false);
+        col.addView(st, Ui.lp(this, -2, -2, 0, 0, 0, 16));
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(Ui.glass(this, 28, true));
+        frame.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+        frame.setClipToOutline(true);
+        final android.view.TextureView tv = new android.view.TextureView(this);
+        frame.addView(tv, new FrameLayout.LayoutParams(Ui.dp(this, 216), Ui.dp(this, 288)));
+        col.addView(frame, Ui.lp(this, Ui.dp(this, 216), Ui.dp(this, 288), 0, 0, 0, 18));
+        col.addView(Ui.button(this, "Cancel", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { d.dismiss(); }
+        }));
+        f.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        d.setContentView(f);
+        d.show();
+        runFaceRescan(tv, st, d);
+    }
+
+    private void runFaceRescan(final android.view.TextureView tv, final TextView st, final Dialog d) {
+        faceRescan = new FaceCheck(this, tv, new FaceCheck.Cb() {
+            @Override
+            public void status(String s) { st.setText(s); }
+
+            @Override
+            public void passed(float[] embedding) {
+                faceRescan = null;
+                if (embedding == null) { st.setText("Could not read your face clearly. Try again."); runFaceRescan(tv, st, d); return; }
+                faceRescanList.add(embedding);
+                if (faceRescanList.size() >= 3) {
+                    int dim = faceRescanList.get(0).length;
+                    float[] avg = new float[dim];
+                    for (float[] e : faceRescanList) for (int i = 0; i < dim; i++) avg[i] += e[i];
+                    double n = 0;
+                    for (int i = 0; i < dim; i++) { avg[i] /= faceRescanList.size(); n += avg[i] * avg[i]; }
+                    n = Math.sqrt(n);
+                    if (n > 1e-6) for (int i = 0; i < dim; i++) avg[i] = (float) (avg[i] / n);
+                    Store.putFace(SettingsActivity.this, avg);
+                    d.dismiss();
+                    Toast.makeText(SettingsActivity.this, "Face updated", Toast.LENGTH_SHORT).show();
+                    recreate();
+                } else {
+                    st.setText("Good. Look at the camera again (" + (faceRescanList.size() + 1) + " of 3).");
+                    runFaceRescan(tv, st, d);
+                }
+            }
+        });
+        faceRescan.start();
     }
 
     private void change(final String key) {

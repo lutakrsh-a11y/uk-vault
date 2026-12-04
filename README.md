@@ -39,3 +39,11 @@ curl -L -o ~/storage/downloads/UK-Vault.apk https://github.com/lutakrsh-a11y/uk-
 ## Build
 
 GitHub Actions builds the APK on every push to `main` and publishes it to the `latest` release. Locally: `gradle assembleRelease` (remove the `package` attribute from the manifest first).
+
+## Third-party model
+
+Face recognition uses a TensorFlow Lite conversion of **MobileFaceNet**
+(trained model from https://github.com/sirius-ai/MobileFaceNet_TF,
+Apache License 2.0, see `third_party/MobileFaceNet_license/`). The
+model file `app/src/main/assets/mobile_face_net.tflite` runs fully on
+the device; nothing about your face ever leaves the phone.

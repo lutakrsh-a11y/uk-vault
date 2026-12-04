@@ -51,7 +51,7 @@ public class AuthActivity extends Activity {
         plan.add(new int[]{PIN, 0});
         if (bio) for (int i = 1; i <= scans; i++) plan.add(new int[]{SCAN, i});
         if (Store.bool(this, "slide", true)) plan.add(new int[]{SLIDE, 0});
-        if (Store.bool(this, "face", true)) plan.add(new int[]{FACE, 0});
+        if (Store.bool(this, "face", true) && Store.hasFace(this)) plan.add(new int[]{FACE, 0});
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -282,9 +282,29 @@ public class AuthActivity extends Activity {
             public void status(String st) { sub.setText(st); }
 
             @Override
-            public void passed() {
+            public void passed(float[] embedding) {
                 face = null;
-                if (myStep == at && !ended) next();
+                if (myStep != at || ended) return;
+                float[] enrolled = Store.face(AuthActivity.this);
+                float sim = (embedding != null && enrolled != null) ? FaceNet.similarity(embedding, enrolled) : -1f;
+                if (sim >= 0.75f) {
+                    next();
+                } else {
+                    sub.setText("Face not recognised");
+                    buzz();
+                    Intruder.snap(AuthActivity.this);
+                    wrong++;
+                    if (wrong >= Store.num(AuthActivity.this, "wrong", 3)) {
+                        ended = true;
+                        startActivity(new Intent(AuthActivity.this, DecoyActivity.class));
+                        finish();
+                    } else {
+                        stage.postDelayed(new Runnable() {
+                            @Override
+                            public void run() { if (myStep == at && !ended) show(); }
+                        }, 900);
+                    }
+                }
             }
         });
         face.start();

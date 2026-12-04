@@ -78,6 +78,29 @@ final class Store {
         return sp(c).getString(key + "_h", null) != null;
     }
 
+    // ---------- face embedding (a 192-number "fingerprint" of the enrolled face) ----------
+
+    static void putFace(Context c, float[] v) {
+        StringBuilder sb = new StringBuilder();
+        for (float x : v) sb.append(x).append(',');
+        sp(c).edit().putString("face_emb", sb.toString()).apply();
+    }
+
+    static float[] face(Context c) {
+        String s = sp(c).getString("face_emb", null);
+        if (s == null || s.isEmpty()) return null;
+        String[] parts = s.split(",");
+        float[] v = new float[parts.length];
+        try {
+            for (int i = 0; i < parts.length; i++) v[i] = Float.parseFloat(parts[i]);
+        } catch (Throwable t) {
+            return null;
+        }
+        return v;
+    }
+
+    static boolean hasFace(Context c) { return face(c) != null; }
+
     static boolean check(Context c, String key, String pin) {
         String s = sp(c).getString(key + "_s", null);
         String h = sp(c).getString(key + "_h", null);

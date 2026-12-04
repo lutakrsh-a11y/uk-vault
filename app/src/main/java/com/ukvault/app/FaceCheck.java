@@ -3,8 +3,12 @@ package com.ukvault.app;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.ImageFormat;
+import android.graphics.Matrix;
+import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
+import android.graphics.YuvImage;
 import android.hardware.camera2.CameraCaptureSession;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraDevice;
@@ -22,6 +26,7 @@ import android.util.Size;
 import android.view.Surface;
 import android.view.TextureView;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
 import java.util.Arrays;
@@ -34,7 +39,8 @@ final class FaceCheck {
     interface Cb {
         void status(String s);
 
-        void passed();
+        /** A real face was seen steadily. embedding is this face's 192-number "fingerprint", or null if it could not be read. */
+        void passed(float[] embedding);
     }
 
     private final Context c;
@@ -49,6 +55,7 @@ final class FaceCheck {
     private int rot;
     private long last;
     private int hits;
+    private float[] lastEmbedding;
     private volatile boolean done;
 
     FaceCheck(Context c, TextureView view, Cb cb) {
@@ -195,21 +202,86 @@ final class FaceCheck {
         int n = new FaceDetector(ow, oh, 1).findFaces(bm, faces);
         bm.recycle();
         boolean ok = n > 0 && faces[0] != null && faces[0].confidence() >= 0.4f && faces[0].eyesDistance() > ow * 0.12f;
-        if (ok) {
-            hits++;
-            if (hits >= 3) {
-                done = true;
-                main.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        stop();
-                        cb.passed();
-                    }
-                });
-            } else say("Hold still...");
-        } else {
+        if (!ok) {
             hits = 0;
+            lastEmbedding = null;
             say("Look at the camera");
+            return;
+        }
+        hits++;
+        lastEmbedding = readFace(im); // heavier, color crop; only runs on frames that already look like a steady face
+        if (hits >= 3) {
+            if (lastEmbedding == null) {
+                hits = 2; // try once more for a frame good enough to read
+                say("Hold still...");
+                return;
+            }
+            done = true;
+            final float[] emb = lastEmbedding;
+            main.post(new Runnable() {
+                @Override
+                public void run() {
+                    stop();
+                    cb.passed(emb);
+                }
+            });
+        } else {
+            say("Hold still...");
+        }
+    }
+
+    /** Builds a full color, upright picture of this frame and returns a 192-number "fingerprint" of the face in it, or null. */
+    private float[] readFace(Image im) {
+        try {
+            int w = im.getWidth(), hh = im.getHeight();
+            byte[] nv = new byte[w * hh * 3 / 2];
+            Image.Plane[] p = im.getPlanes();
+            ByteBuffer yb = p[0].getBuffer();
+            int ys = p[0].getRowStride(), pos = 0;
+            for (int r = 0; r < hh; r++) {
+                yb.position(r * ys);
+                yb.get(nv, pos, w);
+                pos += w;
+            }
+            ByteBuffer ub = p[1].getBuffer(), vb = p[2].getBuffer();
+            int urs = p[1].getRowStride(), ups = p[1].getPixelStride();
+            int vrs = p[2].getRowStride(), vps = p[2].getPixelStride();
+            for (int r = 0; r < hh / 2; r++) {
+                for (int col = 0; col < w / 2; col++) {
+                    nv[pos++] = vb.get(r * vrs + col * vps);
+                    nv[pos++] = ub.get(r * urs + col * ups);
+                }
+            }
+            ByteArrayOutputStream jo = new ByteArrayOutputStream();
+            new YuvImage(nv, ImageFormat.NV21, w, hh, null).compressToJpeg(new Rect(0, 0, w, hh), 90, jo);
+            byte[] jpg = jo.toByteArray();
+            Bitmap raw = BitmapFactory.decodeByteArray(jpg, 0, jpg.length);
+            Matrix mx = new Matrix();
+            mx.postRotate(rot);
+            mx.postScale(-1, 1); // the front camera mirrors the preview; match it here
+            Bitmap up = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), mx, true);
+            raw.recycle();
+
+            Bitmap gray = up.copy(Bitmap.Config.RGB_565, false);
+            FaceDetector.Face[] faces = new FaceDetector.Face[1];
+            int n = new FaceDetector(gray.getWidth(), gray.getHeight(), 1).findFaces(gray, faces);
+            gray.recycle();
+            if (n == 0 || faces[0] == null) { up.recycle(); return null; }
+            android.graphics.PointF mid = new android.graphics.PointF();
+            faces[0].getMidPoint(mid);
+            float half = faces[0].eyesDistance() * 1.6f;
+            int left = (int) (mid.x - half), top = (int) (mid.y - half * 1.15f);
+            int side = (int) (half * 2);
+            left = Math.max(0, Math.min(left, up.getWidth() - 1));
+            top = Math.max(0, Math.min(top, up.getHeight() - 1));
+            side = Math.max(8, Math.min(side, Math.min(up.getWidth() - left, up.getHeight() - top)));
+            Bitmap crop = Bitmap.createBitmap(up, left, top, side, side);
+            up.recycle();
+            float[] emb = FaceNet.embed(c, crop);
+            crop.recycle();
+            return emb;
+        } catch (Throwable t) {
+            return null;
         }
     }
 
